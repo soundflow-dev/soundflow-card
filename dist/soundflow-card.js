@@ -1753,12 +1753,17 @@ class SoundFlowCard extends HTMLElement {
     const sr = this.shadowRoot;
     sr.innerHTML = `<style>${CSS}</style><div id="sf-root"></div>`;
     this._root = sr.getElementById('sf-root');
-    if (this._hass) applyTheme(this._root, this._hass);
+    // Aplicar as variáveis de tema no HOST (não no #sf-root). O modal/popups vivem
+    // no `.sf-modal-backdrop`, que é filho directo do shadowRoot — irmão do #sf-root,
+    // não descendente. Definir as custom properties no host faz com que TODO o shadow
+    // tree as herde, incluindo o backdrop (senão `var(--sf-surface)` ficava indefinido
+    // e o fundo do modal saía transparente).
+    if (this._hass) applyTheme(this, this._hass);
     this._renderMini();
   }
 
   _softUpdate(prevHass) {
-    applyTheme(this._root, this._hass);
+    applyTheme(this, this._hass);
     const miniKey = this._miniKey();
     const modalKey = this._modalKey();
     const speakersKey = this._speakersKey();
@@ -2576,7 +2581,7 @@ function escapeHtml(s) { return String(s ?? '').replace(/[<>&"']/g, c => ({'<':'
 function escapeAttr(s) { return escapeHtml(s); }
 
 /* === src/index.js === */
-const VERSION = '1.0.6';
+const VERSION = '1.0.7';
 
 if (!customElements.get('soundflow-card')) {
   customElements.define('soundflow-card', SoundFlowCard);

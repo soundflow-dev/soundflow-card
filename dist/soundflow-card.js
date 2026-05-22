@@ -1,4 +1,4 @@
-/* SoundFlow Card v1.0.10 - https://github.com/soundflow-dev/soundflow-card */
+/* SoundFlow Card v1.0.8 - https://github.com/soundflow-dev/soundflow-card */
 (function(){
 "use strict";
 /* === src/styles.js === */
@@ -185,7 +185,7 @@ button:focus-visible { outline: 2px solid #C729C7; outline-offset: 2px; border-r
 .sf-li-icon-tinted { background: ${SF_GRADIENT}; display: flex; align-items: center; justify-content: center; }
 .sf-li-icon-tinted svg { fill: white; }
 .sf-li-add {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: none; align-items: center; justify-content: center;
   width: 28px; height: 28px; border-radius: 50%;
   margin-right: 6px; flex-shrink: 0;
   background: var(--sf-track); color: var(--sf-text);
@@ -195,7 +195,7 @@ button:focus-visible { outline: 2px solid #C729C7; outline-offset: 2px; border-r
 .sf-li-add:hover svg { fill: white; }
 .sf-li-add:active { transform: scale(0.92); }
 .sf-li-add svg { fill: var(--sf-text); width: 16px; height: 16px; }
-.sf-modal-add-row { display: flex; justify-content: center; margin: 6px 0 10px; }
+.sf-modal-add-row { display: none; justify-content: center; margin: 6px 0 10px; }
 .sf-btn-add-track {
   display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 14px; border-radius: 18px;

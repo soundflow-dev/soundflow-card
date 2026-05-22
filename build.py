@@ -105,7 +105,7 @@ def bundle():
         body = p.read_text(encoding='utf-8')
         body = transform(body, p)
         parts.append(f'/* === {rel} === */\n{body.strip()}\n')
-    out = '/* SoundFlow Card v1.0.10 - https://github.com/soundflow-dev/soundflow-card */\n'
+    out = '/* SoundFlow Card v1.0.8 - https://github.com/soundflow-dev/soundflow-card */\n'
     out += '(function(){\n"use strict";\n'
     out += '\n'.join(parts)
     out += '\n})();\n'

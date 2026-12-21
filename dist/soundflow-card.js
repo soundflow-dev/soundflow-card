@@ -1,4 +1,4 @@
-/* SoundFlow Card v1.0.8 - https://github.com/soundflow-dev/soundflow-card */
+/* SoundFlow Card v1.0.9 - https://github.com/soundflow-dev/soundflow-card */
 (function(){
 "use strict";
 /* === src/styles.js === */
@@ -783,14 +783,24 @@ function listMassPlayers(hass) {
 
 // === SERVICE-BASED (return_response) HELPERS ===
 
+// Queue Actions 1.0 wraps command data in `result`; older versions use `response`.
+// Keep other integrations' response objects unchanged.
+function unwrapServiceResponse(value, domain) {
+  const payload = value?.response ?? value?.service_response ?? value;
+  if (domain === 'mass_queue' && payload && typeof payload === 'object' &&
+      Object.prototype.hasOwnProperty.call(payload, 'result')) {
+    return payload.result;
+  }
+  return payload;
+}
+
 async function callServiceWithResponse(hass, domain, service, data, target) {
   // hass.callService supports returnResponse boolean as 6th arg (or via { return_response: true } in newer versions)
   // The proper way in modern HA: use callWS with execute_script.
   try {
     // Try newer signature: hass.callService(domain, service, data, target, false, true)
     const r = await hass.callService(domain, service, data, target, false, true);
-    if (r && (r.response || r.service_response)) return r.response || r.service_response;
-    if (r && typeof r === 'object') return r;
+    if (r && typeof r === 'object') return unwrapServiceResponse(r, domain);
   } catch (e) {
     // Fallback: callWS with call_service + return_response
   }
@@ -798,7 +808,7 @@ async function callServiceWithResponse(hass, domain, service, data, target) {
     const msg = { type: 'call_service', domain, service, service_data: data || {}, return_response: true };
     if (target) msg.target = target;
     const r = await hass.callWS(msg);
-    return r?.response ?? r?.service_response ?? r;
+    return unwrapServiceResponse(r, domain);
   } catch (e) { return null; }
 }
 
@@ -2581,7 +2591,7 @@ function escapeHtml(s) { return String(s ?? '').replace(/[<>&"']/g, c => ({'<':'
 function escapeAttr(s) { return escapeHtml(s); }
 
 /* === src/index.js === */
-const VERSION = '1.0.7';
+const VERSION = '1.0.9';
 
 if (!customElements.get('soundflow-card')) {
   customElements.define('soundflow-card', SoundFlowCard);

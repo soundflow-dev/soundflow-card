@@ -59,8 +59,8 @@ You also need the **Sonos provider** active in Music Assistant (Settings → Pro
 
 ### Manual
 
-1. Download `dist/soundflow-card.js` from the [latest release](https://github.com/soundflow-dev/soundflow-card/releases)
-2. Place it at `<config>/www/soundflow-card.js`
+1. Download `soundflow-card.js` and `soundflow-card.js.gz` from the [latest release](https://github.com/soundflow-dev/soundflow-card/releases), or use both files from its `dist/` directory
+2. Place both files in `<config>/www/`
 3. **Settings → Dashboards → Resources**:
    - URL: `/local/soundflow-card.js`
    - Type: JavaScript Module
@@ -138,7 +138,9 @@ players:                              # optional, restricts which speakers appea
 python3 build.py
 ```
 
-Builds `dist/soundflow-card.js`. No Node or npm required.
+Builds `dist/soundflow-card.js` and a matching `dist/soundflow-card.js.gz`.
+The compressed file is regenerated on every build so Home Assistant cannot serve
+an older compressed copy alongside an updated JavaScript file. No Node or npm required.
 
 Node alternative:
 
@@ -146,6 +148,20 @@ Node alternative:
 npm install
 npm run build
 ```
+
+Both build commands regenerate the JavaScript and gzip files together.
+Run the compatibility and build regression tests with `node --test` (Node.js 18+).
+
+## Updating to v1.0.9
+
+This release restores account discovery and per-provider library access with Music
+Assistant Queue Actions 1.0, while retaining its older response format. Update via
+HACS and reload the dashboard. For a manual installation, copy **both** files from
+`dist/` and keep them from the same release; an old `.js.gz` can hide a newer `.js`.
+
+If accounts still do not appear, see [connection troubleshooting](docs/troubleshooting.md).
+The Queue Actions server URL and any Home Assistant scripts are separate from the
+card and are not changed by a frontend update.
 
 ## 🐛 Reporting issues
 

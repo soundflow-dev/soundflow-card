@@ -1,7 +1,7 @@
 import { SoundFlowCard } from './card.js';
 import { SoundFlowCardEditor } from './editor.js';
 
-const VERSION = '1.0.7';
+const VERSION = '1.0.9';
 
 if (!customElements.get('soundflow-card')) {
   customElements.define('soundflow-card', SoundFlowCard);

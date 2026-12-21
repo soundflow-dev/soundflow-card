@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Simple ESM bundler that concatenates src/ modules into dist/soundflow-card.js.
-Resolves relative imports topologically and strips import/export keywords."""
+Resolves relative imports topologically, strips import/export keywords, and writes
+a matching deterministic gzip sidecar for Home Assistant's static file server."""
+import gzip
+import io
+import json
 import re
-import os
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 OUT = ROOT / 'dist' / 'soundflow-card.js'
 
@@ -105,13 +108,21 @@ def bundle():
         body = p.read_text(encoding='utf-8')
         body = transform(body, p)
         parts.append(f'/* === {rel} === */\n{body.strip()}\n')
-    out = '/* SoundFlow Card v1.0.8 - https://github.com/soundflow-dev/soundflow-card */\n'
+    version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8'))['version']
+    out = f'/* SoundFlow Card v{version} - https://github.com/soundflow-dev/soundflow-card */\n'
     out += '(function(){\n"use strict";\n'
     out += '\n'.join(parts)
     out += '\n})();\n'
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(out, encoding='utf-8')
-    print(f"Wrote {OUT} ({len(out):,} bytes)")
+    payload = out.encode('utf-8')
+    OUT.write_bytes(payload)
+    compressed = io.BytesIO()
+    with gzip.GzipFile(filename='', mode='wb', fileobj=compressed, mtime=0) as stream:
+        stream.write(payload)
+    gzip_out = OUT.with_suffix(OUT.suffix + '.gz')
+    gzip_out.write_bytes(compressed.getvalue())
+    print(f"Wrote {OUT} ({len(payload):,} bytes)")
+    print(f"Wrote {gzip_out} ({gzip_out.stat().st_size:,} bytes)")
 
 if __name__ == '__main__':
     bundle()

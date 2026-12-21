@@ -1,11 +1,12 @@
 {
   "name": "soundflow-card",
-  "version": "1.0.7",
+  "version": "1.0.9",
   "description": "Card Lovelace elegante para controlar o Music Assistant",
   "main": "dist/soundflow-card.js",
   "type": "module",
   "scripts": {
     "build": "rollup -c",
+    "test": "node --test",
     "watch": "rollup -c --watch"
   },
   "keywords": ["home-assistant", "lovelace", "music-assistant", "hacs", "card"],
